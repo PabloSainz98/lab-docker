@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Docker Learning Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="background-glow"></div>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <p class="kicker">Curso Local · Pseudo Interactivo</p>
+          <h1>Docker Learning Lab</h1>
+          <p class="sidebar-copy">
+            Aprende Docker por módulos, con práctica guiada en una terminal
+            simulada.
+          </p>
+        </div>
+
+        <section class="sidebar-card">
+          <p id="overallProgressLabel" class="progress-label">Progreso 0%</p>
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div id="overallProgressFill"></div>
+          </div>
+        </section>
+
+        <section class="sidebar-card">
+          <h2>Módulos</h2>
+          <ul id="moduleList" class="module-list"></ul>
+        </section>
+
+        <button id="resetProgressBtn" class="btn btn-secondary">
+          Reiniciar progreso
+        </button>
+      </aside>
+
+      <main class="workspace">
+        <header class="panel workspace-header">
+          <div>
+            <p id="moduleBadge" class="module-badge"></p>
+            <h2 id="lessonTitle"></h2>
+            <p id="lessonSummary" class="lesson-summary"></p>
+          </div>
+          <div class="header-actions">
+            <button id="toggleSidebarBtn" class="btn btn-secondary" type="button">
+              Ocultar modulos
+            </button>
+            <button id="nextModuleBtn" class="btn btn-primary" type="button">
+              Siguiente módulo
+            </button>
+          </div>
+        </header>
+
+        <section class="content-grid">
+          <article class="panel lesson-panel">
+            <section class="lesson-section">
+              <h3>Marco teorico</h3>
+              <section id="fullTheoryContainer" class="theory-rich" hidden>
+                <h4>Teoria completa</h4>
+                <div id="fullTheoryRich" class="theory-rich-content"></div>
+              </section>
+              <div id="theorySections" class="theory-stack"></div>
+            </section>
+
+            <section class="lesson-grid">
+              <div class="entity-card">
+                <h4>Checklist mental</h4>
+                <ul id="mentalChecklist" class="theory-list"></ul>
+              </div>
+
+              <div class="entity-card">
+                <h4>Errores comunes</h4>
+                <ul id="commonMistakes" class="theory-list"></ul>
+              </div>
+
+              <div class="entity-card entity-card-wide">
+                <h4>Conceptos clave</h4>
+                <div id="conceptCards" class="concept-cards"></div>
+              </div>
+
+              <div class="entity-card entity-card-wide">
+                <h4>Mapa visual</h4>
+                <div id="visualFlow" class="visual-flow"></div>
+              </div>
+
+              <div class="entity-card entity-card-wide">
+                <h4>Comandos sugeridos</h4>
+                <div id="commandExamples" class="command-examples"></div>
+              </div>
+            </section>
+
+            <div id="quizPanel" class="quiz-panel entity-card" hidden>
+              <h4>Mini quiz de validacion</h4>
+              <p id="quizQuestion" class="quiz-question"></p>
+              <div id="quizOptions" class="quiz-options"></div>
+              <p id="quizFeedback" class="quiz-feedback"></p>
+            </div>
+
+            <section id="labPanel" class="entity-card entity-card-wide lab-panel" hidden>
+              <div class="lab-head">
+                <h4 id="labTitle">Laboratorio interactivo</h4>
+                <p id="labSummary"></p>
+              </div>
+
+              <div id="bindLabBlock" class="lab-block" hidden>
+                <p class="lab-file-path">
+                  Archivo local simulado: <code>./html/index.html</code>
+                </p>
+                <textarea id="bindHtmlEditor" class="lab-editor" spellcheck="false"></textarea>
+                <div class="lab-actions">
+                  <button id="saveBindHtmlBtn" class="btn btn-secondary" type="button">
+                    Guardar index.html
+                  </button>
+                  <p id="bindLabStatus" class="lab-status"></p>
+                </div>
+                <div class="lab-preview">
+                  <p class="lab-preview-label">Vista previa local simulada</p>
+                  <iframe
+                    id="bindHtmlPreview"
+                    class="lab-preview-frame"
+                    title="Vista previa HTML del bind mount"
+                  ></iframe>
+                </div>
+              </div>
+
+              <div id="dockerfileLabBlock" class="lab-block" hidden>
+                <p class="lab-file-path">
+                  Archivo de build simulado: <code>Dockerfile</code>
+                </p>
+                <textarea id="dockerfileEditor" class="lab-editor" spellcheck="false"></textarea>
+                <div class="lab-actions">
+                  <button id="saveDockerfileBtn" class="btn btn-secondary" type="button">
+                    Guardar Dockerfile
+                  </button>
+                  <p id="dockerfileLabStatus" class="lab-status"></p>
+                </div>
+              </div>
+
+              <div id="contextLabBlock" class="lab-block" hidden>
+                <p class="lab-file-path">
+                  Configura el contexto: <code>Dockerfile</code> + <code>.dockerignore</code>
+                </p>
+                <textarea id="contextDockerfileEditor" class="lab-editor" spellcheck="false"></textarea>
+                <textarea
+                  id="dockerignoreEditor"
+                  class="lab-editor lab-editor-compact"
+                  spellcheck="false"
+                  placeholder="Ej: *.log&#10;node_modules"
+                ></textarea>
+                <div class="lab-actions">
+                  <button id="saveContextLabBtn" class="btn btn-secondary" type="button">
+                    Guardar contexto
+                  </button>
+                  <p id="contextLabStatus" class="lab-status"></p>
+                </div>
+                <div class="lab-preview">
+                  <p class="lab-preview-label">Archivos en build context simulado</p>
+                  <pre id="contextFileTree" class="lab-tree"></pre>
+                </div>
+              </div>
+
+              <div id="pythonLabBlock" class="lab-block" hidden>
+                <p class="lab-file-path">
+                  Archivos Python simulados: <code>app.py</code>, <code>requirements.txt</code>, <code>Dockerfile</code>
+                </p>
+                <textarea id="pythonAppEditor" class="lab-editor" spellcheck="false"></textarea>
+                <textarea
+                  id="pythonRequirementsEditor"
+                  class="lab-editor lab-editor-compact"
+                  spellcheck="false"
+                  placeholder="requests==2.32.3"
+                ></textarea>
+                <textarea id="pythonDockerfileEditor" class="lab-editor" spellcheck="false"></textarea>
+                <div class="lab-actions">
+                  <button id="usePythonTemplateBtn" class="btn btn-secondary" type="button">
+                    Cargar plantilla Python
+                  </button>
+                  <button id="savePythonLabBtn" class="btn btn-secondary" type="button">
+                    Guardar archivos Python
+                  </button>
+                  <p id="pythonLabStatus" class="lab-status"></p>
+                </div>
+              </div>
+
+              <div id="composeLabBlock" class="lab-block" hidden>
+                <p class="lab-file-path">
+                  Archivo Compose simulado: <code>docker-compose.yml</code>
+                </p>
+                <textarea id="composeEditor" class="lab-editor" spellcheck="false"></textarea>
+                <div class="lab-actions">
+                  <button id="useComposeWebTemplateBtn" class="btn btn-secondary" type="button">
+                    Cargar plantilla web
+                  </button>
+                  <button id="saveComposeBtn" class="btn btn-secondary" type="button">
+                    Guardar Compose
+                  </button>
+                  <p id="composeLabStatus" class="lab-status"></p>
+                </div>
+              </div>
+
+              <div id="composeDbLabBlock" class="lab-block" hidden>
+                <p class="lab-file-path">
+                  Configuracion app + db: <code>docker-compose.yml</code> y <code>.env</code>
+                </p>
+                <textarea id="composeDbEditor" class="lab-editor" spellcheck="false"></textarea>
+                <textarea
+                  id="composeEnvEditor"
+                  class="lab-editor lab-editor-compact"
+                  spellcheck="false"
+                ></textarea>
+                <div class="lab-actions">
+                  <button id="useComposeDbTemplateBtn" class="btn btn-secondary" type="button">
+                    Cargar plantilla app+db
+                  </button>
+                  <button id="saveComposeDbBtn" class="btn btn-secondary" type="button">
+                    Guardar Compose + .env
+                  </button>
+                  <p id="composeDbLabStatus" class="lab-status"></p>
+                </div>
+              </div>
+            </section>
+          </article>
+
+          <article class="panel challenge-panel">
+            <h3>Reto guiado</h3>
+            <p id="challengeObjective"></p>
+            <h4>Pistas</h4>
+            <ul id="challengeHints" class="challenge-hints"></ul>
+            <div class="challenge-actions">
+              <button id="checkChallengeBtn" class="btn btn-primary">
+                Comprobar
+              </button>
+              <button id="showSolutionBtn" class="btn btn-secondary">
+                Mostrar solución
+              </button>
+            </div>
+            <pre id="challengeSolution" class="challenge-solution" hidden></pre>
+            <p id="challengeFeedback" class="challenge-feedback"></p>
+          </article>
+        </section>
+
+        <section class="panel terminal-panel">
+          <div class="panel-title-row">
+            <h3>Terminal simulada</h3>
+            <p>
+              Este entorno no ejecuta Docker real. Es una práctica segura de
+              comandos y flujo mental.
+            </p>
+          </div>
+
+          <div id="quickCommands" class="quick-commands"></div>
+          <div id="terminalOutput" class="terminal" aria-live="polite"></div>
+
+          <form id="terminalForm" class="terminal-input-row">
+            <label class="sr-only" for="terminalInput">Comando Docker</label>
+            <span class="prompt">$</span>
+            <input
+              id="terminalInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Ej: docker run -d --name demo-web -p 8080:80 nginx"
+            />
+            <button class="btn btn-primary" type="submit">Ejecutar</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script src="./theory-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
